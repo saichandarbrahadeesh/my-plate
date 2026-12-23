@@ -1,7 +1,7 @@
 // My plate: saves meals in this Google Sheet and keeps one calendar entry a day.
 const TZ = 'Asia/Kolkata';           // time zone of the person who uses the page
 const CAL_NAME = 'My plate';
-const ICON = '🍽️';                    // shown before the score in Calendar
+const ICON = '🥗';                    // shown before the score in Calendar
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'];
 const HEAD = { Meals: ['Date', 'Meal', 'Finished', 'Foods', 'Phone time', 'Saved time', 'Data'], Days: ['Date', 'Score', 'Calendar entry'] };
 

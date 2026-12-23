@@ -1,0 +1,14 @@
+{
+  "name": "My plate",
+  "short_name": "My plate",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#176335",
+  "theme_color": "#176335",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My plate today</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="My plate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1a11);--ink:light-dark(#17231a,#f1f6ee);--leaf:light-dark(#176335,#124a28);--line:light-dark(#cfd8cf,#34483a);--soft:light-dark(#f0f4ea,#18291d);
+--g0:#f4b91f;--g1:#c93a24;--g2:#4fa34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 "Mukta Malar",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:680px;margin:auto;padding:16px}
+h1,h2,h3,p{margin:0}[hidden]{display:none!important}button,a.btn{font:inherit;color:inherit;cursor:pointer;min-height:48px}
+:focus-visible{outline:3px solid #f4b91f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--leaf);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px}
+h1{font-size:32px;line-height:1.05;font-weight:800}#date{font-size:17px}
+#score{font-size:46px;line-height:1;font-weight:800;white-space:nowrap}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+#tabs button{border:2px solid #ffffff80;background:none;color:#fff;border-radius:10px;font-size:16px;font-weight:600;padding:4px 0}
+#tabs button[aria-pressed=true]{background:#fff;color:#125029;border-color:#fff}
+#plate{display:block;width:min(270px,72vw);margin:16px auto 8px}
+#say{text-align:center;font-size:22px;font-weight:600;line-height:1.25;min-height:56px}
+</style>
+<header><div class="in"><div class="top"><div><h1>My plate today</h1><p id="date"></p></div><div id="score" aria-live="polite"></div></div>
+<div id="days"></div><div id="tabs"></div><svg id="plate" viewBox="0 0 280 280" role="img" aria-label="Plate with three parts"></svg><p id="say" aria-live="polite"></p><p id="net" aria-live="polite"></p></div></header>
+<style>
+h2{font-size:25px;line-height:1.15;font-weight:800}
+.grp{margin:22px 0 0}.grp h2{display:flex;gap:10px;align-items:center}.grp h2 i{width:24px;height:24px;border-radius:50%;flex:none}
+.grp p{font-size:17px;margin:2px 0 10px}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ops button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;text-align:left;font-weight:600;line-height:1.2}
+.ops button small{display:block;font-size:15px;font-weight:400;margin-top:3px}
+.ops button small{display:flex;flex-wrap:wrap;gap:2px 14px}.ops small b{display:block;font-size:19px}.ops small em{font-style:normal;width:100%}
+.vt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.vt button{border:2px solid var(--line);background:none;border-radius:24px;padding:4px 14px;font-size:17px;font-weight:600}.vt button[aria-pressed=true]{background:#176335;color:#fff;border-color:#176335}
+.ops button.on{border:4px solid var(--c);background:var(--soft);padding:8px 10px}
+.ops button:disabled{opacity:.5;cursor:default}
+#weigh{background:var(--soft);border-radius:14px;padding:16px;margin-top:26px}
+.w{padding:12px 0;border-bottom:1px solid var(--line)}.w b{font-size:21px}.w div{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:4px 14px}
+.w span{font-size:16px}.w strong{font-size:26px;display:block;line-height:1.1}.w em{font-style:normal;font-size:16px;display:block;margin-top:5px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:#176335;color:#fff!important;font-size:22px!important;font-weight:800!important;padding:13px;text-align:center;text-decoration:none;margin-top:14px}
+.btn:disabled{background:var(--line);color:var(--ink)!important;cursor:default}
+.btn.alt{background:none;border:2px solid var(--line);color:var(--ink)!important;font-size:18px!important}
+#days{display:flex;gap:6px;margin-top:12px}#days button{flex:1;border:0;border-radius:10px;background:#ffffff26;color:#fff;font-weight:600;font-size:17px}#days button[aria-pressed=true]{background:#f4b91f;color:#17231a}
+#net{font-size:16px;text-align:center;min-height:24px;margin-top:4px}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.tl div{background:var(--soft);border-radius:12px;padding:12px 6px;text-align:center;font-size:16px;line-height:1.2}.tl b{display:block;font-size:38px;line-height:1.05;font-weight:800}.tl small{font-size:15px;display:block}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.mh button{width:52px;border:2px solid var(--line);border-radius:12px;background:none;font-size:22px}.mh button:disabled{opacity:.35}
+#mon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}#mon span{font-size:15px}#mon div{border-radius:9px;background:var(--soft);font-size:16px;padding:5px 0;line-height:1.15}#mon small{display:block;font-size:13px;min-height:15px}#mon .good{background:#f4b91f;color:#17231a}#mon .full{background:#176335;color:#fff}#mon .now{outline:3px solid #c93a24}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+#week div{text-align:center;font-size:15px;background:var(--soft);border-radius:10px;padding:8px 0}#week b{display:block;font-size:20px}#week .full{background:#176335;color:#fff}
+footer{background:var(--leaf);color:#fff;margin-top:26px}footer ul{margin:8px 0 0;padding-left:22px}footer li{margin:6px 0}
+</style>
+<main class="in"><button class="btn alt" id="copy" hidden></button><div id="groups"></div>
+<section id="weigh"><h2>Weigh this</h2><div id="list"></div><button class="btn" id="ate"></button></section>
+<section class="grp"><h2>My progress</h2><p id="how"></p><div class="tl" id="tiles"></div><p id="more" style="margin:12px 0 0"></p>
+<div class="mh"><button id="prev" aria-label="Month before">‹</button><h2 id="mname"></h2><button id="next" aria-label="Month after">›</button></div><div id="mon"></div></section></main>
+<footer><div class="in"><h2>Still hungry?</h2><ul style="margin-bottom:22px"><li>First, finish your strength food.</li><li>Then eat 100 to 150 g more vegetables, such as sorakkai, pudalangai, beans or cucumber. No extra oil or coconut.</li><li>Or have one of your 2 milk or curd portions now.</li><li>Do not skip a meal.</li></ul><h2>Every day</h2><ul><li>Oil or ghee: 2 teaspoons for the whole day.</li><li>Salt: less than 1 teaspoon for the whole day.</li><li>Channa, rajma or dal: only 1 time a day, 100 g boiled. Fresh mochai and green peas count too. Soak channa and rajma overnight. Cook until very soft.</li><li>On those days, make sambar with vegetables and very little dal.</li></ul><p style="font-size:15px;margin-top:12px">Cooked weights are approximate. They change with water and cooking time. Each tap is saved by itself.</p></div></footer>
+<script src="config.js"></script>
+<script>{
+// name, before g, before label, after g, after label, pieces, piece word
+const F={
+rice:['Rice',25,'raw rice',75,'boiled'],chap:['Chapati, no oil',25,'flour',40,'cooked',1,'chapati'],idli:['Idli',90,'batter',80,'steamed',2,'small idli'],dosa:['Plain dosa',70,'batter',60,'cooked',1,'dosa'],
+mill:['Millet',30,'dry',85,'cooked'],oats:['Oats',30,'dry',190,'cooked in water'],poha:['Poha',25,'dry',65,'cooked'],upma:['Rava or dalia upma',30,'dry',105,'cooked'],ragi:['Ragi',30,'flour',90,'cooked'],pot:['Potato or sweet potato',100,'raw',100,'boiled'],vaz:['Vaazhakkai (raw banana)',65,'raw, peeled',65,'boiled'],sen:['Senai kizhangu (yam)',100,'raw, peeled',100,'boiled'],sep:['Seppan kizhangu',75,'raw, peeled',75,'boiled'],mar:['Maravalli kizhangu (tapioca)',55,'raw, peeled',60,'boiled'],
+pan:['Low-fat paneer',75,'raw',70,'lightly cooked'],tofu:['Firm tofu',100,'raw',85,'lightly cooked'],curd:['Thick hung curd',150,'','','',0,'','Use low-fat curd. Hang it in a cloth until thick.'],soya:['Soya chunks',25,'dry',75,'boiled and squeezed',0,'','First time? Take only a few pieces and see how you feel.'],
+chan:['Channa',45,'dry',100,'boiled'],raj:['Rajma',40,'dry',100,'boiled'],moong:['Yellow moong dal',30,'dry',100,'cooked thick'],moc:['Fresh mochai or double beans',100,'raw, no pods',100,'boiled'],gp:['Green peas',100,'raw, no pods',100,'boiled'],
+ora:['Orange',130,'','','',1,'orange'],mos:['Sweet lime (sathukudi)',150,'','','',1,'sweet lime'],pom:['Pomegranate seeds',90],app:['Apple',120,'','','',1,'small apple'],pear:['Pear',110,'','','',1,'small pear'],wat:['Watermelon',200],mus:['Musk melon',190],gra:['Grapes',85],ban:['Banana',60,'','','',.5,'banana'],
+milk:['Low-fat milk',250,'ml'],dahi:['Low-fat curd',200],butt:['Buttermilk, no salt',200,'','','',0,'','Make it from this much low-fat curd, plus water.'],
+alm:['Almonds',15],wal:['Walnuts',15],pea:['Peanuts, no salt',15]};
+// vegetables: name, cooked/raw ratio, group, 1 = may cause gas
+const VG=['Everyday','Gourds','Roots','Keerai','More'];
+const V={bea:['Beans',.9,0],ava:['Avarakkai (broad beans)',.9,0],kot:['Kothavarangai (cluster beans)',.9,0],kar:['Karamani pods (long beans)',.9,0],ven:['Vendakkai (ladies finger)',.8,0],bri:['Kathirikkai (brinjal)',.8,0],mur:['Murungakkai (drumstick)',.9,0],kov:['Kovakkai (ivy gourd)',.85,0],tom:['Tomato',.85,0],car:['Carrot',.9,0],bee:['Beetroot',.9,0],cab:['Cabbage',.8,0,1],
+bot:['Sorakkai (bottle gourd)',.8,1],rid:['Peerkangai (ridge gourd)',.75,1],pud:['Pudalangai (snake gourd)',.8,1],pav:['Pavakkai (bitter gourd)',.8,1],poo:['Vellai poosani (ash gourd)',.8,1],pum:['Parangikkai (pumpkin)',.85,1],cho:['Chow chow',.9,1],cuc:['Vellarikkai (cucumber)',1,1],zuc:['Zucchini',.8,1],
+mul:['Mullangi (radish)',.85,2,1],noo:['Nookal (knol khol)',.9,2],tur:['Turnip',.9,2],
+ara:['Arai keerai',.7,3],sir:['Siru keerai',.7,3],mlk:['Mulai keerai',.7,3],mrk:['Murungai keerai (drumstick leaves)',.7,3],spi:['Palak (spinach)',.7,3],man:['Manathakkali keerai',.7,3],pon:['Ponnanganni keerai',.7,3],vek:['Vendhaya keerai (methi)',.7,3],pak:['Paruppu keerai',.7,3],aga:['Agathi keerai',.7,3],pul:['Pulicha keerai (gongura)',.7,3],val:['Vallarai keerai',.7,3],tha:['Thandu keerai (with stem)',.75,3],mud:['Mudakathan keerai',.7,3],
+vpo:['Vaazhaipoo (banana flower)',.8,4],vth:['Vaazhaithandu (banana stem)',.9,4],sun:['Fresh sundakkai',.9,4],cap:['Kudamilagai (capsicum)',.85,4],cau:['Cauliflower',.9,4,1],bro:['Broccoli',.9,4,1],mus2:['Mushroom',.7,4,1],bab:['Baby corn',.95,4],oni:['Onion or small onion',.8,4,1],sco:['Spring onion',.8,4,1]};
+// lunch energy portion when there is no dal, channa or rajma: raw g, cooked g, pieces
+const L={rice:[35,100],chap:[38,60,1.5],idli:[135,120,3],dosa:[105,90,1.5],mill:[40,115],oats:[40,250],poha:[35,90],upma:[40,140],ragi:[40,120],pot:[135,135],vaz:[90,90],sen:[135,135],sep:[100,100],mar:[75,80]};
+let vg=0;
+const C=['var(--g0)','var(--g1)','var(--g2)'],LEG=['chan','raj','moong','moc','gp'],PR=['pan','tofu','curd','soya'],CB=['rice','chap','idli','dosa','mill','oats','poha','upma','ragi','pot','vaz','sen','sep','mar'];
+const main=['Energy food','Strength food','Vegetables'];
+const M={breakfast:{t:'Breakfast',n:2,v:100,legs:[]},lunch:{t:'Lunch',n:1,v:150,legs:LEG},dinner:{t:'Dinner',n:1,v:150,legs:['moong']},snacks:{t:'Snacks',snack:1}};
+const G=k=>M[k].snack?[['Fruit',['ora','mos','pom','app','pear','wat','mus','gra','ban'],2,'Vitamins and fibre'],['Milk or curd',['milk','dahi','butt'],2,'Strength and calcium'],['Nuts',['alm','wal','pea'],1,'Good fat']]
+:[[main[0],CB,M[k].n,'Carbs'],[main[1],[...PR,...M[k].legs],1,'Protein'],[main[2],Object.keys(V),1,'Fibre']];
+const $=i=>document.getElementById(i),KEY='plate-v1';let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}return null};
+let dirty=JSON.parse(LS('plate-dirty')||'{}'),since=+LS('plate-since')||0;
+const key=(location.hash.match(/k=([a-z0-9]{20,64})/i)||[])[1]||LS('plate-key')||'';if(key){if(LS('plate-key')&&LS('plate-key')!=key)since=0;LS('plate-key',key)}
+const store=()=>{LS(KEY,JSON.stringify(S));LS('plate-dirty',JSON.stringify(dirty));LS('plate-since',String(since))};
+// call after every change of the open meal
+const save=()=>{const m=meal(cur);m.t=Math.max(Date.now(),(m.t||0)+1);dirty[today+cur]=1;store();net('Saving…');clearTimeout(timer);timer=setTimeout(sync,1200)};
+const day=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return d},id=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+let off=0,mo=0,timer,running=false,again=false,today=id(day()),cur='breakfast',msg='';
+for(const d of Object.values(S))for(const m of Object.values(d))m.g=m.g.map(a=>a.filter(x=>F[x]||V[x]));
+for(const d of Object.values(S))if(d.lunch)d.lunch.g[0]=d.lunch.g[0].slice(0,1);
+const blank=()=>({g:[[],[],[]],ok:false});
+const D=()=>S[today]??={},meal=k=>D()[k]??=blank();
+const net=t=>{$('net').textContent=t};
+const dash=x=>x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6);
+async function sync(){
+ if(!SCRIPT_URL){net('Saved on this phone only');return}
+ if(!key){net('Please open the full link you were given');return}
+ if(running){again=true;return}running=true;again=false;
+ const sent=Object.keys(dirty).slice(0,200).map(x=>{const d=x.slice(0,8),m=x.slice(8),r=S[d][m];return{d:dash(d),m,ok:r.ok,t:r.t,g:r.g,f:r.g.flat().map(y=>(V[y]||F[y])[0]).join(', ')}});
+ const stop=new AbortController(),tm=setTimeout(()=>stop.abort(),30000);
+ try{
+  const a=await(await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:key,since,recs:sent}),signal:stop.signal})).json();
+  if(a.error)throw a.error;
+  for(const s of sent){const x=s.d.replaceAll('-','');if(S[x][s.m].t===s.t)delete dirty[x+s.m]}
+  for(const s of a.recs){const x=s.d.replaceAll('-',''),l=S[x]?.[s.m];if(!dirty[x+s.m]&&M[s.m]&&s.t>(l?.t||0))(S[x]??={})[s.m]={g:s.g.map(b=>b.filter(y=>F[y]||V[y])),ok:s.ok,t:s.t}}
+  since=a.now;store();net('Saved ✓');if(Object.keys(dirty).length)again=true;redraw(draw);
+ }catch(x){net(x==='key'?'This link does not work now. Ask for the new link.':Object.keys(dirty).length?'Saved on this phone. It will be sent later.':'No connection now. You can still use the page.')}
+ finally{clearTimeout(tm);running=false;document.querySelector('main').inert=false;if(again)timer=setTimeout(sync,500)}
+}
+// Days in a row: one missed day in 7 is forgiven.
+function streak(){const ks=Object.keys(S).filter(cnt).sort();if(!ks.length)return{now:0,best:0};
+ const k=ks[0],d=new Date(+k.slice(0,4),k.slice(4,6)-1,+k.slice(6),12),end=id(day());let c=0,run=0,best=0,miss=-99;
+ for(let n=0;id(d)<=end;n++,d.setDate(d.getDate()+1)){if(cnt(id(d))>=GOOD_DAY){c++;run++;best=Math.max(best,c)}else if(id(d)<end){if(n-miss<7)c=run;run=0;miss=n}}
+ return{now:c,best}}
+const goods=(a,n)=>{let c=0;const d=new Date(a);for(let i=0;i<n;i++,d.setDate(d.getDate()+1))if(cnt(id(d))>=GOOD_DAY)c++;return c};
+const monday=w=>{const d=day();d.setDate(d.getDate()-(d.getDay()+6)%7+7*w);return d},first=m=>{const d=day();return new Date(d.getFullYear(),d.getMonth()+m,1,12)},len=d=>new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+const back=f=>{let n=f(0)?1:0;for(let i=-1;f(i);i--)n++;return n};
+function progress(){const s=streak(),w=goods(monday(0),7),m=goods(first(0),len(first(0))),ws=back(i=>goods(monday(i),7)>=GOOD_WEEK),ms=back(i=>goods(first(i),len(first(i)))>=GOOD_MONTH);
+ $('how').textContent=`A good day is ${GOOD_DAY} or more meals out of 4. If you miss 1 day in a week, your count stays.`;
+ $('tiles').innerHTML=`<div><b>${s.now}</b>good days<small>in a row</small></div><div><b>${w}</b>this week<small>goal ${GOOD_WEEK}</small></div><div><b>${m}</b>this month<small>goal ${GOOD_MONTH}</small></div>`;
+ $('more').textContent=`Good weeks in a row: ${ws}. Good months in a row: ${ms}. Best count of good days: ${s.best}.`;
+ const f=first(mo),e=id(day());$('mname').textContent=f.toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('next').disabled=mo>=0;$('prev').disabled=mo<=-36;
+ $('mon').innerHTML=['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat((f.getDay()+6)%7)+Array.from({length:len(f)},(_,i)=>{const x=id(new Date(f.getFullYear(),f.getMonth(),i+1,12)),c=cnt(x);return`<div class="${c==4?'full':c>=GOOD_DAY?'good':''} ${x==e?'now':''}">${i+1}<small>${c?c+'/4':''}</small></div>`}).join('')}
+const cnt=x=>Object.values(S[x]||{}).filter(m=>m.ok).length;
+const leg=m=>m.g[1].find(x=>LEG.includes(x));
+const fz=(x,m)=>{const f=[...F[x]],l=L[x];if(cur=='lunch'&&l&&!leg(m)){f[1]=l[0];f[3]=l[1];if(l[2])f[5]=l[2]}return f};
+const need=(k,i)=>G(k)[i][2]-(i==0&&k!='lunch'&&!M[k].snack&&leg(meal(k))?1:0);
+const full=(k,i)=>{const m=meal(k);if(i==1&&!M[k].snack)return m.g[1].some(x=>PR.includes(x));return m.g[i].length>=need(k,i)};
+const usedLeg=()=>Object.keys(M).find(k=>k!=cur&&!M[k].snack&&leg(meal(k)));
+function tap(i,x){const m=meal(cur),a=m.g[i],sn=M[cur].snack;msg='';
+ if(!sn&&i==2){if(a.includes(x))a.splice(a.indexOf(x),1);else{if(a.length>1)a.shift();a.push(x)}}
+ else if(!sn&&i==1){if(a.includes(x))a.splice(a.indexOf(x),1);else{const L=LEG.includes(x);m.g[1]=a.filter(y=>LEG.includes(y)!=L);m.g[1].push(x);
+  if(L){while(m.g[0].length>need(cur,0))m.g[0].pop();msg=F[x][0]+' also gives energy. '+(cur=='lunch'?'So the rice, chapati or idli portion is now smaller.':'Energy food is now 1 portion less.')}}}
+ else{const c=a.filter(y=>y==x).length,n=need(cur,i);
+  if(c&&(c>=n||a.length>=n))m.g[i]=a.filter(y=>y!=x);else if(n>0){if(a.length>=n)a.shift();a.push(x)}}
+ save();draw()}
+const pcs=(n,w)=>(n==.5?'Half a ':n==1.5?'1½ ':n+' ')+w+(n>1&&w!='small idli'?'s':'');
+function rows(){const m=meal(cur),o=[];m.g.forEach((a,i)=>{[...new Set(a)].forEach(x=>{
+ if(V[x]){const r=M[cur].v/a.length;o.push([V[x][0],[[r+' g','before cooking, raw'],...(V[x][1]<1?[[Math.round(r*V[x][1]/5)*5+' g','after cooking, about']]:[])],'',x]);return}
+ const f=fz(x,m),q=a.filter(y=>y==x).length*(i==1&&!M[cur].snack&&PR.includes(x)&&leg(m)?.5:1),r=v=>{const z=v*q;return z%1?Math.round(z):z},p=[];
+ if(f[5])p.push([pcs(f[5]*q,f[6]),'to eat']);
+ if(f[3]){p.push([r(f[1])+' g','before cooking, '+f[2]]);p.push([r(f[3])+' g','after cooking, '+f[4]])}else if(f[1])p.push([r(f[1])+(f[2]=='ml'?' ml':' g'),'to take']);
+ o.push([f[0],p,f[7],x])})});return o}
+const two=(p,c)=>`<span>Raw<b>${p} g</b></span><span>Cooked<b>${c} g</b></span>`;
+const opt=(i,x,m,c)=>{if(V[x]){const a=m.g[2],g=M[cur].v/(a.includes(x)?a.length:a.length?2:1);return two(g,Math.round(g*V[x][1]/5)*5)+(V[x][3]?'<em>May cause gas. Take less.</em>':'')}
+ const f=fz(x,m),q=i==1&&!M[cur].snack&&PR.includes(x)&&leg(m)?.5:Math.max(1,c),r=v=>Math.round(v*q);
+ return(f[5]?`<em>${pcs(f[5]*q,f[6])}</em>`:'')+(f[3]?two(r(f[1]),r(f[3])):`<span>${i==0&&M[cur].snack?'Without peel':'Weight'}<b>${r(f[1])+(f[2]=='ml'?' ml':' g')}</b></span>`)};
+const sec=(i,fr)=>{const a=(i*120-90)*Math.PI/180,b=a+2*Math.PI/3,R=104*Math.sqrt(fr),p=t=>(140+R*Math.cos(t))+' '+(140+R*Math.sin(t));return`M140 140L${p(a)}A${R} ${R} 0 0 1 ${p(b)}Z`};
+function draw(){const g=G(cur),m=meal(cur);
+ $('date').textContent=day(off).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});$('score').textContent=cnt(today)+'/4';
+ $('days').innerHTML=['Today','Yesterday'].map((t,i)=>`<button id="d-${i}" data-o="${-i}" aria-pressed="${off==-i}">${t}</button>`).join('');
+ $('tabs').innerHTML=Object.keys(M).map(k=>`<button id="t-${k}" data-k="${k}" aria-pressed="${k==cur}">${M[k].t}${meal(k).ok?' ✓':''}</button>`).join('');
+ $('plate').innerHTML='<circle cx="140" cy="140" r="134" fill="#aeb8bd"/><circle cx="140" cy="140" r="128" fill="#dfe5e7"/><circle cx="140" cy="140" r="108" fill="#f6f8f8"/>'+g.map((q,i)=>{const n=need(cur,i),fr=full(cur,i)?1:n?Math.min(.6,m.g[i].length/n):0,t=(i*120-30)*Math.PI/180,on=fr==1,w=q[0].split(' ');
+ return(fr?`<path d="${sec(i,fr)}" fill="${C[i]}"/>`:'')+`<text x="${140+62*Math.cos(t)}" y="${140+62*Math.sin(t)-(w.length>1?4:-5)}" text-anchor="middle" font-size="17" font-weight="800" fill="${on&&i==1?'#fff':'#17231a'}">`+(w.length>1?[w[0],w.slice(1).join(' ')]:w).map((s,j)=>`<tspan x="${140+62*Math.cos(t)}" dy="${j?18:0}">${s}</tspan>`).join('')+'</text>'}).join('')+[0,1,2].map(i=>{const t=(i*120-90)*Math.PI/180;return`<path d="M140 140L${140+108*Math.cos(t)} ${140+108*Math.sin(t)}" stroke="#aeb8bd" stroke-width="5"/>`}).join('');
+ const miss=g.map((q,i)=>full(cur,i)?'':q[0]).filter(Boolean);
+ $('say').textContent=m.ok?cnt(today)==4?'4/4. A full day. Very good!':M[cur].t+' is done. Well done.':miss.length?'Still needed: '+miss.join(', '):'Your plate is full. Cook, weigh and eat.';
+ const y=S[id(day(off-1))]?.[cur],emp=!m.g.flat().length;$('copy').hidden=!(emp&&y&&y.g.flat().length);$('copy').textContent='Same '+M[cur].t.toLowerCase()+' as the day before';
+ const ul=usedLeg(),r=rows();
+ $('groups').innerHTML=g.map((q,i)=>{const n=need(cur,i),a=m.g[i],vt=i==2&&!M[cur].snack;let t=q[3]+'. ';
+ if(M[cur].snack||i==0)t+=n>1?'Take '+n+' portions. Tap the same food 2 times, or choose 2 foods.':n?'Take 1 portion.':'';else if(i==2)t+='Choose 1 or 2. Tap a group to see more.';else t+=leg(m)?(full(cur,1)?'Half portion is enough with '+F[leg(m)][0].toLowerCase()+'.':F[leg(m)][0]+' is half. Add 1 more strength food.'):'Choose 1.';
+ if(i==0&&msg)t+=' '+msg;
+ return`<section class="grp"><h2 id="h${i}"><i style="background:${C[i]}"></i>${q[0]}</h2><p>${t}</p>${vt?`<div class="vt">${VG.map((v,j)=>`<button id="v-${j}" data-v="${j}" aria-pressed="${j==vg}">${v}</button>`).join('')}</div>`:''}<div class="ops">`+(vt?[...a.filter(x=>V[x][2]!=vg),...q[1].filter(x=>V[x][2]==vg)]:q[1]).map(x=>{const c=a.filter(z=>z==x).length,off=m.ok||(LEG.includes(x)&&ul);return`<button id="o-${x}" data-i="${i}" data-x="${x}" style="--c:${C[i]}" class="${c?'on':''}" aria-pressed="${!!c}" ${off?'disabled':''}>${c?'✓ ':''}${(V[x]||F[x])[0]}${c>1?' × '+c:''}<small>${LEG.includes(x)&&ul?'Already chosen at '+M[ul].t.toLowerCase():opt(i,x,m,c)}</small></button>`}).join('')+'</div></section>'}).join('');
+ $('list').innerHTML=r.length?r.map(([n,p,h])=>`<div class="w"><b>${n}</b><div>${p.map(([v,l])=>`<span><strong>${v}</strong>${l}</span>`).join('')}</div>${h?`<em>${h}</em>`:''}</div>`).join(''):'<p style="margin-top:6px">Choose a food above. The weight shows here.</p>';
+ $('ate').textContent=m.ok?'Change this meal':miss.length?'Plate is not full yet':'I ate this';$('ate').disabled=!m.ok&&!!miss.length;
+ progress()}
+const redraw=f=>{const a=document.activeElement?.id;f();if(a)$(a)?.focus({preventScroll:true})};
+$('tabs').onclick=e=>{const k=e.target.dataset.k;if(k)redraw(()=>{cur=k;msg='';draw()})};
+$('groups').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.v)redraw(()=>{vg=+b.dataset.v;draw()});else if(b)redraw(()=>tap(+b.dataset.i,b.dataset.x))};
+$('ate').onclick=()=>{const m=meal(cur);m.ok=!m.ok;mo=0;save();draw();scrollTo({top:0})};
+$('copy').onclick=()=>{const g=structuredClone(S[id(day(off-1))][cur].g);if(usedLeg()&&g[1].some(x=>LEG.includes(x)))g[1]=g[1].filter(x=>!LEG.includes(x));D()[cur]={g,ok:false,t:meal(cur).t};save();draw()};
+$('days').onclick=e=>{const o=e.target.dataset.o;if(o)redraw(()=>{off=+o;today=id(day(off));msg='';draw()})};
+$('prev').onclick=()=>{mo--;progress()};$('next').onclick=()=>{mo++;progress()};
+// a new day starts: go back to Today
+let real=id(day());const wake=()=>{if(real!=id(day())){real=id(day());off=0;mo=0;today=real;cur='breakfast';draw()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(Object.keys(dirty).length){clearTimeout(timer);sync()}}else{wake();sync()}});
+addEventListener('online',sync);setInterval(()=>{wake();if(Object.keys(dirty).length)sync()},60000);
+const h=new Date().getHours();cur=h<11?'breakfast':h<16?'lunch':h<18?'snacks':'dinner';draw();
+if(SCRIPT_URL&&key&&!since){document.querySelector('main').inert=true;net('Getting your meals…');setTimeout(()=>document.querySelector('main').inert=false,10000)}
+sync();if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>

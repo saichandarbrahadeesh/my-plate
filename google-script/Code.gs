@@ -1,12 +1,14 @@
 // My plate: saves meals in this Google Sheet and keeps one calendar entry a day.
 const TZ = 'Asia/Kolkata';           // time zone of the person who uses the page
 const CAL_NAME = 'My plate';
+const ICON = '🍽️';                    // shown before the score in Calendar
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'];
 const HEAD = { Meals: ['Date', 'Meal', 'Finished', 'Foods', 'Phone time', 'Saved time', 'Data'], Days: ['Date', 'Score', 'Calendar entry'] };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('My plate')
     .addItem('1. Set up', 'setup').addItem('2. Show the key', 'showKey')
+      .addItem('3. Update old calendar entries', 'retitle')
     .addSeparator().addItem('Make a new key (old link stops)', 'newKey').addToUi();
 }
 
@@ -70,7 +72,7 @@ function read_(sh) { const n = sh.getLastRow(); return n < 2 ? [] : sh.getRange(
 function day_(d, rows) {
   const p = PropertiesService.getScriptProperties();
   const sh = SpreadsheetApp.openById(p.getProperty('SHEET')).getSheetByName('Days'), list = read_(sh);
-  const score = rows.filter(r => r[0] === d && r[2] === 'yes').length + '/4', title = score + ' Meal plan completed';
+  const score = rows.filter(r => r[0] === d && r[2] === 'yes').length + '/4', title = ICON + ' ' + score + ' Meal plan completed';
   let i = list.findIndex(r => r[0] === d);
   if (i >= 0 && list[i][1] === score && list[i][2]) return;
   let id = i >= 0 ? list[i][2] : '';
@@ -80,6 +82,17 @@ function day_(d, rows) {
   const cal = CalendarApp.getCalendarById(p.getProperty('CAL')), ev = id && cal.getEventById(id);
   if (ev) ev.setTitle(title);
   else { const a = d.split('-').map(Number); id = cal.createAllDayEvent(title, new Date(a[0], a[1] - 1, a[2], 12)).getId(); put(); }
+}
+// Gives every past calendar entry the current title style.
+function retitle() {
+  const p = PropertiesService.getScriptProperties(), ss = SpreadsheetApp.openById(p.getProperty('SHEET'));
+  const cal = CalendarApp.getCalendarById(p.getProperty('CAL'));
+  let n = 0;
+  read_(ss.getSheetByName('Days')).forEach(r => {
+    const ev = r[2] && cal.getEventById(r[2]);
+    if (ev) { ev.setTitle(ICON + ' ' + r[1] + ' Meal plan completed'); n++; }
+  });
+  SpreadsheetApp.getUi().alert(n + ' calendar entries updated.');
 }
 // Runs each night, so a day with no meals also gets its 0/4.
 function closeDay() {
